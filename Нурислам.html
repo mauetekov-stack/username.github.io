@@ -1,0 +1,625 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  Leaf, Wind, Droplets, Zap, Globe, TrendingUp, 
+  Recycle, Truck, Sprout, DollarSign, AlertTriangle, 
+  Lightbulb, Users, BarChart3, ChevronRight, ChevronLeft, Target
+} from 'lucide-react';
+import { 
+  LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, 
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, AreaChart, Area 
+} from 'recharts';
+
+// --- DATA FOR CHARTS ---
+
+const co2Data = [
+  { year: '1980', amount: 19.4 },
+  { year: '1990', amount: 22.7 },
+  { year: '2000', amount: 25.4 },
+  { year: '2010', amount: 33.1 },
+  { year: '2020', amount: 34.8 },
+  { year: '2024', amount: 37.4 },
+];
+
+const marketData = [
+  { name: '2020', value: 1.2 },
+  { name: '2022', value: 2.5 },
+  { name: '2024', value: 4.8 },
+  { name: '2026', value: 8.1 },
+  { name: '2028', value: 12.4 },
+  { name: '2030', value: 18.0 },
+];
+
+const energyData = [
+  { name: 'Күн (Solar)', value: 400, color: '#FBBF24' },
+  { name: 'Жел (Wind)', value: 300, color: '#34D399' },
+  { name: 'Су (Hydro)', value: 300, color: '#60A5FA' },
+  { name: 'Биомасса', value: 100, color: '#A78BFA' },
+];
+
+const financeData = [
+  { name: 'Венчурлық қорлар', value: 45, color: '#10B981' },
+  { name: 'Мемлекеттік гранттар', value: 30, color: '#3B82F6' },
+  { name: 'Жеке инвесторлар', value: 15, color: '#F59E0B' },
+  { name: 'Краудфандинг', value: 10, color: '#EC4899' },
+];
+
+const transportData = [
+  { name: 'Электромобильдер', sales: 65 },
+  { name: 'Гибридтер', sales: 45 },
+  { name: 'Сутегі көліктері', sales: 15 },
+];
+
+// --- SLIDE COMPONENTS ---
+
+const Slide = ({ title, children, showTitle = true }) => (
+  <div className="flex flex-col h-full p-8 bg-gradient-to-br from-emerald-50 to-teal-50 text-slate-800">
+    {showTitle && (
+      <h2 className="text-3xl font-bold text-emerald-800 mb-6 border-b-4 border-emerald-500 pb-2 inline-block self-start">
+        {title}
+      </h2>
+    )}
+    <div className="flex-1 overflow-hidden relative">
+      {children}
+    </div>
+  </div>
+);
+
+const TitleSlide = () => (
+  <div className="flex flex-col items-center justify-center h-full bg-emerald-900 text-white p-8 relative overflow-hidden">
+    <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+       <div className="grid grid-cols-6 gap-4 p-4">
+         {[...Array(24)].map((_, i) => <Leaf key={i} size={64} />)}
+       </div>
+    </div>
+    <div className="z-10 text-center">
+      <div className="inline-block p-6 bg-white rounded-full mb-8 shadow-2xl animate-bounce">
+        <Globe size={80} className="text-emerald-600" />
+      </div>
+      <h1 className="text-5xl md:text-6xl font-extrabold mb-6 tracking-tight">
+        Экологиялық Стартаптар<br/>мен Инновациялар
+      </h1>
+      <p className="text-2xl text-emerald-200 mb-8 font-light">
+        Тұрақты даму және Болашақ технологиялары
+      </p>
+      <div className="mt-12 text-sm opacity-75 border-t border-emerald-700 pt-4 w-64 mx-auto">
+        <p>Дайындаған: Студент</p>
+        <p>2025 жыл</p>
+      </div>
+    </div>
+  </div>
+);
+
+const DefinitionSlide = () => (
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 h-full items-center">
+    <div className="space-y-6">
+      <div className="bg-white p-6 rounded-xl shadow-lg border-l-8 border-emerald-500">
+        <h3 className="text-2xl font-bold mb-2">Эко-стартап деген не?</h3>
+        <p className="text-lg text-slate-600">
+          Қоршаған ортаны қорғауға және табиғи ресурстарды үнемдеуге бағытталған инновациялық бизнес-модельдер.
+        </p>
+      </div>
+      <ul className="space-y-3">
+        {['Табиғи ресурстарды сақтау', 'Климаттық өзгерістерді азайту', 'Жасыл экономиканы дамыту'].map((item, i) => (
+          <li key={i} className="flex items-center text-lg">
+            <Target className="mr-3 text-emerald-600" size={20} /> {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div className="relative h-64 md:h-80 flex items-center justify-center">
+      <div className="absolute w-48 h-48 bg-blue-100 rounded-full top-0 right-10 mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+      <div className="absolute w-48 h-48 bg-emerald-100 rounded-full bottom-0 left-10 mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+      <div className="grid grid-cols-2 gap-4 z-10">
+        <div className="bg-white p-6 rounded-2xl shadow-xl flex flex-col items-center justify-center hover:scale-105 transition">
+          <Leaf size={40} className="text-green-500 mb-2" />
+          <span className="font-bold">Экология</span>
+        </div>
+        <div className="bg-white p-6 rounded-2xl shadow-xl flex flex-col items-center justify-center hover:scale-105 transition">
+          <DollarSign size={40} className="text-blue-500 mb-2" />
+          <span className="font-bold">Экономика</span>
+        </div>
+        <div className="bg-white p-6 rounded-2xl shadow-xl flex flex-col items-center justify-center col-span-2 hover:scale-105 transition">
+          <Users size={40} className="text-purple-500 mb-2" />
+          <span className="font-bold">Қоғам</span>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const ProblemSlide = () => (
+  <div className="flex flex-col h-full">
+    <div className="flex justify-between items-start mb-4">
+      <div className="w-1/3 pr-4">
+         <h3 className="text-xl font-bold text-red-600 flex items-center mb-4">
+           <AlertTriangle className="mr-2" /> Жаһандық мәселе
+         </h3>
+         <p className="mb-4">CO2 шығарындыларының рекордтық деңгейге жетуі климаттың жылынуына әкеп соғуда.</p>
+         <div className="bg-red-50 p-4 rounded-lg border border-red-200">
+            <span className="text-4xl font-bold text-red-600 block mb-1">+1.5°C</span>
+            <span className="text-sm">Жылдық орташа температураның өсу қаупі</span>
+         </div>
+      </div>
+      <div className="w-2/3 h-64 md:h-80 bg-white p-4 rounded-xl shadow-md">
+        <h4 className="text-center font-semibold mb-2">CO2 шығарындылары (млрд тонна)</h4>
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={co2Data}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="year" />
+            <YAxis />
+            <Tooltip />
+            <Area type="monotone" dataKey="amount" stroke="#EF4444" fill="#FCA5A5" />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  </div>
+);
+
+const MarketSlide = () => (
+  <div className="flex flex-col h-full">
+    <p className="mb-6 text-lg">GreenTech нарығы инвесторлар үшін ең тартымды салаға айналуда. 2030 жылға болжам орасан зор.</p>
+    <div className="flex-1 bg-white p-6 rounded-xl shadow-lg">
+      <h4 className="text-center font-bold text-emerald-800 mb-4">Нарық көлемінің өсу болжамы (Трлн $)</h4>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={marketData}>
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis dataKey="name" />
+          <YAxis />
+          <Tooltip cursor={{fill: '#ECFDF5'}} />
+          <Bar dataKey="value" fill="#10B981" radius={[4, 4, 0, 0]} label={{ position: 'top' }} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  </div>
+);
+
+const EnergySlide = () => (
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 h-full items-center">
+    <div>
+      <h3 className="text-2xl font-bold mb-4 text-emerald-700">Жаңартылатын Энергия</h3>
+      <ul className="space-y-4">
+        <li className="flex items-center p-3 bg-white rounded-lg shadow-sm">
+          <Zap className="text-yellow-500 mr-3" size={24} />
+          <span>Күн панельдерінің бағасы 80%-ға арзандады</span>
+        </li>
+        <li className="flex items-center p-3 bg-white rounded-lg shadow-sm">
+          <Wind className="text-blue-500 mr-3" size={24} />
+          <span>Жел генераторларының тиімділігі артты</span>
+        </li>
+        <li className="flex items-center p-3 bg-white rounded-lg shadow-sm">
+          <TrendingUp className="text-green-500 mr-3" size={24} />
+          <span>Көміртегі ізін 40%-ға азайту әлеуеті</span>
+        </li>
+      </ul>
+    </div>
+    <div className="h-64 md:h-80">
+      <ResponsiveContainer width="100%" height="100%">
+        <PieChart>
+          <Pie
+            data={energyData}
+            cx="50%"
+            cy="50%"
+            innerRadius={60}
+            outerRadius={100}
+            paddingAngle={5}
+            dataKey="value"
+          >
+            {energyData.map((entry, index) => (
+              <Cell key={`cell-${index}`} fill={entry.color} />
+            ))}
+          </Pie>
+          <Tooltip />
+          <Legend layout="vertical" verticalAlign="middle" align="right" />
+        </PieChart>
+      </ResponsiveContainer>
+    </div>
+  </div>
+);
+
+const CircularEconomySlide = () => (
+  <div className="flex flex-col items-center justify-center h-full">
+    <div className="text-center mb-8 max-w-2xl">
+      <p className="text-xl">
+        "Алу - Қолдану - Тастау" жүйесінен <span className="font-bold text-emerald-600">"Қайта өңдеу және Қалпына келтіру"</span> жүйесіне көшу.
+      </p>
+    </div>
+    <div className="relative w-full max-w-3xl h-80 bg-white rounded-2xl shadow-xl p-8 flex items-center justify-center">
+        {/* Visual Circular Representation */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-64 h-64 border-8 border-emerald-100 rounded-full"></div>
+        </div>
+        
+        <div className="grid grid-cols-2 gap-20 z-10">
+            <div className="flex flex-col items-center text-center">
+                <div className="bg-blue-100 p-4 rounded-full mb-2"><Sprout size={32} className="text-blue-600"/></div>
+                <span className="font-bold">Өндіріс</span>
+            </div>
+            <div className="flex flex-col items-center text-center">
+                <div className="bg-orange-100 p-4 rounded-full mb-2"><Users size={32} className="text-orange-600"/></div>
+                <span className="font-bold">Тұтыну</span>
+            </div>
+            <div className="flex flex-col items-center text-center">
+                 <div className="bg-purple-100 p-4 rounded-full mb-2"><Recycle size={32} className="text-purple-600"/></div>
+                <span className="font-bold">Қайта өңдеу</span>
+            </div>
+             <div className="flex flex-col items-center text-center">
+                 <div className="bg-green-100 p-4 rounded-full mb-2"><Leaf size={32} className="text-green-600"/></div>
+                <span className="font-bold">Дизайн</span>
+            </div>
+        </div>
+        <div className="absolute z-0">
+             <Recycle size={180} className="text-emerald-50 opacity-50" />
+        </div>
+    </div>
+  </div>
+);
+
+const TransportSlide = () => (
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
+    <div className="flex flex-col justify-center space-y-4">
+      <div className="bg-white p-5 rounded-xl shadow border-l-4 border-blue-500">
+        <h4 className="font-bold text-lg mb-1 flex items-center"><Truck className="mr-2"/> Электрлі көлік</h4>
+        <p className="text-sm">Tesla, BYD және жаңа стартаптар нарықты жаулауда.</p>
+      </div>
+      <div className="bg-white p-5 rounded-xl shadow border-l-4 border-yellow-500">
+        <h4 className="font-bold text-lg mb-1 flex items-center"><Wind className="mr-2"/> Микромобильдік</h4>
+        <p className="text-sm">Электрлі самокаттар мен велосипедтерді жалға беру (Sharing).</p>
+      </div>
+      <div className="bg-white p-5 rounded-xl shadow border-l-4 border-green-500">
+        <h4 className="font-bold text-lg mb-1 flex items-center"><Zap className="mr-2"/> Инфрақұрылым</h4>
+        <p className="text-sm">Қуаттау станцияларының (Charging points) желісін кеңейту.</p>
+      </div>
+    </div>
+    <div className="bg-white p-4 rounded-xl shadow-lg">
+        <h4 className="text-center font-semibold mb-4">Экологиялық көліктердің сатылым өсімі (индекс)</h4>
+        <ResponsiveContainer width="100%" height="90%">
+             <BarChart data={transportData} layout="vertical">
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis type="number" />
+              <YAxis dataKey="name" type="category" width={120} />
+              <Tooltip />
+              <Bar dataKey="sales" fill="#3B82F6" radius={[0, 4, 4, 0]} />
+            </BarChart>
+        </ResponsiveContainer>
+    </div>
+  </div>
+);
+
+const AgTechSlide = () => (
+  <div className="flex flex-col h-full">
+    <div className="flex items-center justify-between mb-6">
+       <div className="w-1/2">
+           <h3 className="text-2xl font-bold text-emerald-700">AgTech: Ауыл шаруашылығы</h3>
+           <p className="mt-2 text-slate-600">Технология аштық пен экология мәселесін қатар шешеді.</p>
+       </div>
+       <div className="flex space-x-4">
+           <div className="text-center">
+               <span className="block text-3xl font-bold text-blue-500">-95%</span>
+               <span className="text-xs">Су үнемдеу</span>
+           </div>
+           <div className="text-center">
+               <span className="block text-3xl font-bold text-green-500">x3</span>
+               <span className="text-xs">Өнімділік</span>
+           </div>
+       </div>
+    </div>
+    
+    <div className="grid grid-cols-3 gap-4 flex-1">
+        <div className="bg-emerald-100 rounded-xl p-4 flex flex-col items-center justify-center text-center">
+            <div className="bg-white p-3 rounded-full mb-3"><Droplets size={32} className="text-blue-500"/></div>
+            <h4 className="font-bold">Тік фермалар</h4>
+            <p className="text-xs mt-2">Топырақсыз, суды аз қажет ететін қалалық фермалар.</p>
+        </div>
+        <div className="bg-emerald-100 rounded-xl p-4 flex flex-col items-center justify-center text-center">
+             <div className="bg-white p-3 rounded-full mb-3"><Leaf size={32} className="text-green-500"/></div>
+            <h4 className="font-bold">Жасанды Ет</h4>
+            <p className="text-xs mt-2">Мал шаруашылығынан келетін метанды азайту.</p>
+        </div>
+        <div className="bg-emerald-100 rounded-xl p-4 flex flex-col items-center justify-center text-center">
+             <div className="bg-white p-3 rounded-full mb-3"><Target size={32} className="text-red-500"/></div>
+            <h4 className="font-bold">Дрондар</h4>
+            <p className="text-xs mt-2">Пестицидтерді нүктелі түрде себу.</p>
+        </div>
+    </div>
+  </div>
+);
+
+const GlobalStartupsSlide = () => (
+    <div className="h-full flex flex-col justify-center">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+                { name: 'Beyond Meat', color: 'bg-red-50', icon: '🥩', desc: 'Өсімдік негізіндегі ет (АҚШ)' },
+                { name: 'Northvolt', color: 'bg-green-50', icon: '🔋', desc: 'Ең жасыл батареялар (Швеция)' },
+                { name: 'Ocean Cleanup', color: 'bg-blue-50', icon: '🌊', desc: 'Мұхитты пластиктен тазарту (Нидерланды)' },
+                { name: 'Too Good To Go', color: 'bg-yellow-50', icon: '🍏', desc: 'Тамақ қалдықтарын азайту (Дания)' },
+                { name: 'Climeworks', color: 'bg-gray-50', icon: '🏭', desc: 'Ауадан CO2 сорып алу (Швейцария)' },
+                { name: 'Apeel', color: 'bg-orange-50', icon: '🥑', desc: 'Жемістерді сақтау қабығы (АҚШ)' },
+            ].map((startup, idx) => (
+                <div key={idx} className={`${startup.color} p-6 rounded-xl shadow-md flex flex-col items-center text-center transition hover:scale-105 cursor-default`}>
+                    <span className="text-4xl mb-3">{startup.icon}</span>
+                    <h4 className="font-bold text-lg mb-1">{startup.name}</h4>
+                    <p className="text-sm text-slate-600">{startup.desc}</p>
+                </div>
+            ))}
+        </div>
+    </div>
+);
+
+const KazakhstanSlide = () => (
+    <div className="flex flex-col h-full">
+         <div className="mb-6 bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+             <p className="italic text-slate-700">"Қазақстан 2060 жылға қарай көміртегі бейтараптығына қол жеткізуді көздейді."</p>
+         </div>
+         <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+             <div className="space-y-4">
+                 <div className="flex items-center p-4 bg-white shadow rounded-lg">
+                     <Recycle className="text-green-600 mr-4" size={32} />
+                     <div>
+                         <h4 className="font-bold">Tazalyq</h4>
+                         <p className="text-sm">Қалдықтарды жинау пункттерін көрсететін қосымша.</p>
+                     </div>
+                 </div>
+                 <div className="flex items-center p-4 bg-white shadow rounded-lg">
+                     <Wind className="text-blue-600 mr-4" size={32} />
+                     <div>
+                         <h4 className="font-bold">Жел Энергетикасы</h4>
+                         <p className="text-sm">Ерейментау және Жамбыл облысындағы станциялар.</p>
+                     </div>
+                 </div>
+                 <div className="flex items-center p-4 bg-white shadow rounded-lg">
+                     <Sprout className="text-emerald-600 mr-4" size={32} />
+                     <div>
+                         <h4 className="font-bold">Eco-City</h4>
+                         <p className="text-sm">Ақылды қала шешімдері және мониторинг.</p>
+                     </div>
+                 </div>
+             </div>
+             <div className="bg-emerald-100 rounded-full h-64 w-64 mx-auto flex items-center justify-center relative">
+                 <div className="absolute inset-0 border-4 border-dashed border-emerald-300 rounded-full animate-spin-slow"></div>
+                 <Globe size={120} className="text-emerald-500" />
+                 <div className="absolute bg-white px-3 py-1 rounded shadow text-xs font-bold top-10 right-10">Astana Hub</div>
+                 <div className="absolute bg-white px-3 py-1 rounded shadow text-xs font-bold bottom-10 left-10">Green Tech</div>
+             </div>
+         </div>
+    </div>
+);
+
+const AISlide = () => (
+    <div className="flex flex-col items-center h-full">
+        <p className="mb-8 text-center max-w-2xl">Жасанды интеллект экологиялық деректерді талдап, ресурстарды оңтайландыруға көмектеседі.</p>
+        <div className="relative w-full max-w-4xl flex-1 flex items-center justify-center">
+             {/* Center Brain */}
+             <div className="z-20 bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-8 rounded-full shadow-2xl flex flex-col items-center">
+                 <Lightbulb size={48} className="mb-2" />
+                 <span className="font-bold text-xl">AI & Big Data</span>
+             </div>
+
+             {/* Connecting Nodes */}
+             <div className="absolute top-10 left-10 md:left-20 bg-white p-4 rounded-xl shadow-lg w-48 text-center border-t-4 border-blue-500">
+                 <BarChart3 className="mx-auto text-blue-500 mb-2"/>
+                 <h5 className="font-bold text-sm">Мониторинг</h5>
+                 <p className="text-xs">Ауа сапасын бақылау</p>
+             </div>
+             
+             <div className="absolute top-10 right-10 md:right-20 bg-white p-4 rounded-xl shadow-lg w-48 text-center border-t-4 border-green-500">
+                 <Zap className="mx-auto text-green-500 mb-2"/>
+                 <h5 className="font-bold text-sm">Энерготиімділік</h5>
+                 <p className="text-xs">Smart Grid жүйелері</p>
+             </div>
+
+             <div className="absolute bottom-10 bg-white p-4 rounded-xl shadow-lg w-48 text-center border-t-4 border-orange-500">
+                 <Truck className="mx-auto text-orange-500 mb-2"/>
+                 <h5 className="font-bold text-sm">Логистика</h5>
+                 <p className="text-xs">Маршруттарды қысқарту</p>
+             </div>
+
+             {/* Lines (SVG) */}
+             <svg className="absolute inset-0 w-full h-full z-0 pointer-events-none stroke-gray-300 stroke-2">
+                 <line x1="50%" y1="50%" x2="20%" y2="20%" />
+                 <line x1="50%" y1="50%" x2="80%" y2="20%" />
+                 <line x1="50%" y1="50%" x2="50%" y2="85%" />
+             </svg>
+        </div>
+    </div>
+);
+
+const FinanceSlide = () => (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 h-full items-center">
+        <div className="h-64 md:h-80">
+             <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                <Pie
+                    data={financeData}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    outerRadius={100}
+                    dataKey="value"
+                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                >
+                    {financeData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                </Pie>
+                </PieChart>
+            </ResponsiveContainer>
+        </div>
+        <div className="space-y-4">
+            <h3 className="text-2xl font-bold text-emerald-800">Қаржыландыру көздері</h3>
+            <div className="bg-emerald-50 p-4 rounded-lg">
+                <h4 className="font-bold text-emerald-700">Импакт-инвестиция (Impact Investing)</h4>
+                <p className="text-sm mt-1">Инвесторлар тек пайданы ғана емес, жобаның қоғамға және экологияға тигізетін оң әсерін де бағалайды.</p>
+            </div>
+             <div className="bg-blue-50 p-4 rounded-lg">
+                <h4 className="font-bold text-blue-700">Мемлекеттік қолдау</h4>
+                <p className="text-sm mt-1">«Жасыл» жобаларға арналған субсидиялар мен салықтық жеңілдіктер.</p>
+            </div>
+        </div>
+    </div>
+);
+
+const ChallengesSlide = () => (
+    <div className="flex flex-col h-full justify-center">
+        <div className="grid grid-cols-3 gap-6">
+            <div className="bg-white p-6 rounded-xl shadow-xl border-t-8 border-red-400 flex flex-col items-center text-center">
+                <div className="bg-red-100 p-4 rounded-full mb-4">
+                    <DollarSign size={40} className="text-red-500" />
+                </div>
+                <h3 className="text-xl font-bold mb-2">Қымбатшылық</h3>
+                <p className="text-sm text-slate-600">Бастапқы капиталдың жоғары болуы (High CapEx) және ұзақ қайтарым.</p>
+            </div>
+            <div className="bg-white p-6 rounded-xl shadow-xl border-t-8 border-yellow-400 flex flex-col items-center text-center">
+                <div className="bg-yellow-100 p-4 rounded-full mb-4">
+                    <AlertTriangle size={40} className="text-yellow-600" />
+                </div>
+                <h3 className="text-xl font-bold mb-2">Заңнама</h3>
+                <p className="text-sm text-slate-600">Экологиялық стандарттар мен реттеулердің жиі өзгеруі.</p>
+            </div>
+            <div className="bg-white p-6 rounded-xl shadow-xl border-t-8 border-blue-400 flex flex-col items-center text-center">
+                <div className="bg-blue-100 p-4 rounded-full mb-4">
+                    <Users size={40} className="text-blue-500" />
+                </div>
+                <h3 className="text-xl font-bold mb-2">Менталитет</h3>
+                <p className="text-sm text-slate-600">Қоғамның эко-өнімдерге қымбат төлеуге дайын болмауы.</p>
+            </div>
+        </div>
+    </div>
+);
+
+const FutureSlide = () => (
+    <div className="flex flex-col h-full relative overflow-hidden">
+        <div className="absolute left-8 top-10 bottom-10 w-1 bg-emerald-200"></div>
+        <div className="space-y-8 pl-16 py-4 flex-1 overflow-y-auto">
+            <div className="relative">
+                <div className="absolute -left-[3.2rem] bg-emerald-500 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center border-4 border-white shadow">1</div>
+                <h4 className="text-xl font-bold text-emerald-700">2025-2030: Көміртекті ұстап қалу (CCUS)</h4>
+                <p className="text-sm bg-white p-3 rounded shadow mt-2 inline-block">Ауадан CO2 тікелей сорып алып, жер астына сақтау технологияларының дамуы.</p>
+            </div>
+            <div className="relative">
+                <div className="absolute -left-[3.2rem] bg-emerald-500 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center border-4 border-white shadow">2</div>
+                <h4 className="text-xl font-bold text-emerald-700">2030-2040: Биоотын және Сутегі</h4>
+                <p className="text-sm bg-white p-3 rounded shadow mt-2 inline-block">Балдырлардан алынатын авиациялық отын және жасыл сутегінің жаппай қолданылуы.</p>
+            </div>
+            <div className="relative">
+                <div className="absolute -left-[3.2rem] bg-emerald-500 text-white font-bold rounded-full w-10 h-10 flex items-center justify-center border-4 border-white shadow">3</div>
+                <h4 className="text-xl font-bold text-emerald-700">2050: Толық автономды Эко-қалалар</h4>
+                <p className="text-sm bg-white p-3 rounded shadow mt-2 inline-block">Қалдықсыз (Zero Waste) және энергияны өзі өндіретін мегаполистер.</p>
+            </div>
+        </div>
+    </div>
+);
+
+const ConclusionSlide = () => (
+  <div className="flex flex-col items-center justify-center h-full text-center p-8 relative">
+      <div className="absolute inset-0 bg-gradient-to-t from-emerald-100 to-transparent opacity-50 z-0"></div>
+      <div className="z-10 bg-white p-10 rounded-3xl shadow-2xl max-w-3xl">
+          <Globe size={80} className="text-emerald-500 mx-auto mb-6 animate-pulse" />
+          <h2 className="text-4xl font-extrabold text-slate-800 mb-6">Болашақты бүгін баста!</h2>
+          <p className="text-xl text-slate-600 mb-8">
+            Экологиялық стартаптар – бұл жай ғана бизнес емес, бұл біздің планетамызды сақтап қалудың жалғыз жолы.
+          </p>
+          <div className="text-emerald-600 font-bold text-2xl mb-4">Назарларыңызға рахмет!</div>
+          <div className="mt-8 flex justify-center space-x-4">
+              <span className="px-4 py-2 bg-slate-100 rounded-full text-sm">Сұрақ-жауап</span>
+          </div>
+      </div>
+  </div>
+);
+
+
+const App = () => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const slides = [
+    { component: <TitleSlide />, title: "Тақырып" },
+    { component: <DefinitionSlide />, title: "Анықтама" },
+    { component: <ProblemSlide />, title: "Жаһандық Мәселелер" },
+    { component: <MarketSlide />, title: "Нарық Көлемі" },
+    { component: <EnergySlide />, title: "Жаңартылатын Энергия" },
+    { component: <CircularEconomySlide />, title: "Циркулярлы Экономика" },
+    { component: <TransportSlide />, title: "Жасыл Көлік" },
+    { component: <AgTechSlide />, title: "AgTech" },
+    { component: <GlobalStartupsSlide />, title: "Әлемдік Стартаптар" },
+    { component: <KazakhstanSlide />, title: "Қазақстандағы Жағдай" },
+    { component: <AISlide />, title: "AI және Экология" },
+    { component: <FinanceSlide />, title: "Қаржыландыру" },
+    { component: <ChallengesSlide />, title: "Кедергілер" },
+    { component: <FutureSlide />, title: "Болашақ (Roadmap)" },
+    { component: <ConclusionSlide />, title: "Қорытынды" },
+  ];
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev === slides.length - 1 ? prev : prev + 1));
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev === 0 ? prev : prev - 1));
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  return (
+    <div className="flex flex-col h-screen bg-slate-200 font-sans">
+      {/* Main Slide Display Area */}
+      <div className="flex-1 p-4 md:p-8 flex items-center justify-center">
+        <div className="w-full max-w-6xl aspect-video bg-white rounded-2xl shadow-2xl overflow-hidden relative border border-slate-300">
+           {/* Render Current Slide */}
+           <Slide 
+             title={slides[currentSlide].title} 
+             showTitle={currentSlide !== 0 && currentSlide !== slides.length - 1} // Hide title on first and last slide
+           >
+             {slides[currentSlide].component}
+           </Slide>
+
+           {/* Slide Counter Overlay */}
+           <div className="absolute bottom-4 right-6 text-slate-400 text-sm font-mono">
+              {currentSlide + 1} / {slides.length}
+           </div>
+        </div>
+      </div>
+
+      {/* Control Bar */}
+      <div className="bg-white p-4 shadow-lg border-t border-slate-200 flex justify-between items-center z-20">
+        <div className="text-sm font-semibold text-slate-500 hidden md:block">
+           {slides[currentSlide].title}
+        </div>
+        
+        <div className="flex items-center space-x-6 mx-auto md:mx-0">
+          <button 
+            onClick={prevSlide} 
+            disabled={currentSlide === 0}
+            className={`p-3 rounded-full flex items-center transition ${currentSlide === 0 ? 'bg-slate-100 text-slate-300' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'}`}
+          >
+            <ChevronLeft /> <span className="ml-2 hidden sm:inline">Алдыңғы</span>
+          </button>
+
+          <span className="font-mono text-slate-700 font-bold text-lg">
+             {currentSlide + 1}
+          </span>
+
+          <button 
+            onClick={nextSlide} 
+            disabled={currentSlide === slides.length - 1}
+            className={`p-3 rounded-full flex items-center transition ${currentSlide === slides.length - 1 ? 'bg-slate-100 text-slate-300' : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-lg'}`}
+          >
+            <span className="mr-2 hidden sm:inline">Келесі</span> <ChevronRight />
+          </button>
+        </div>
+
+        <div className="hidden md:block w-32">
+             {/* Spacer to balance flex layout */}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
